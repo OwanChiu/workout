@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>徒手居家訓練</title>
+<style>
+:root{
+  --bg:#f6f3ec; --card:#fffdf8; --ink:#22301f; --muted:#6d7768;
+  --green:#2e6b34; --green2:#e4efdd; --orange:#e8641c; --orange2:#fdeadd;
+  --line:#e3ddcf; --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  padding:0 14px calc(110px + env(safe-area-inset-bottom));}
+.wrap{max-width:640px;margin:0 auto}
+header{padding:22px 2px 6px}
+h1{margin:0;font-size:30px;letter-spacing:.02em}
+.sub{color:var(--muted);margin-top:4px;font-size:14px}
+.toprow{display:flex;gap:10px;align-items:stretch;margin:14px 0}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--orange)}
+.stat span{font-size:12px;color:var(--muted)}
+.lawlink{flex:1.2;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;
+  background:var(--green);color:#fff;text-decoration:none;border-radius:var(--radius);padding:12px;font-weight:700;font-size:17px}
+.lawlink small{font-weight:400;font-size:12px;opacity:.85}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
+.card h2{margin:0 0 8px;font-size:19px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 2px}
+.day{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 0;text-align:center;cursor:pointer;font-size:13px;color:var(--muted)}
+.day b{display:block;font-size:15px;color:var(--ink)}
+.day.train b{color:var(--orange)}
+.day.sel{border-color:var(--green);background:var(--green2);box-shadow:inset 0 0 0 1px var(--green)}
+.day .dot{display:block;height:14px;font-size:12px;color:var(--green)}
+.override{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ex{padding:0;overflow:hidden}
+.exhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 0}
+.exhead h3{margin:0;font-size:19px}
+.target{color:var(--orange);font-weight:700;white-space:nowrap;font-size:15px;padding-top:2px}
+.levelrow{display:flex;align-items:center;gap:8px;padding:8px 16px 0}
+.levelrow button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:17px;cursor:pointer;color:var(--ink)}
+.levelrow button:disabled{opacity:.3}
+.lvname{font-weight:700;font-size:14px}
+.lvtag{font-size:11px;background:var(--orange2);color:var(--orange);border-radius:999px;padding:2px 8px;font-weight:700}
+.animbox{background:linear-gradient(180deg,#fdfbf4,#f1ecdd);margin:10px 16px 0;border-radius:14px;border:1px solid var(--line)}
+.animbox svg{display:block;width:100%;height:auto}
+.cues{padding:10px 16px 0;margin:0;list-style:none}
+.cues li{font-size:13.5px;line-height:1.55;color:#3d4a38;padding-left:16px;position:relative}
+.cues li:before{content:"・";position:absolute;left:0;color:var(--orange);font-weight:700}
+.sets{padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.setrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.setrow.done{background:var(--green2);border-color:#bcd3ae}
+.check{width:40px;height:40px;flex:none;border-radius:12px;border:2px solid var(--green);background:#fff;font-size:22px;color:#fff;cursor:pointer;line-height:1}
+.setrow.done .check{background:var(--green)}
+.setlabel{font-weight:700;font-size:14px;min-width:44px}
+.reps{display:flex;align-items:center;gap:6px;margin-left:auto}
+.reps input{width:64px;height:40px;font-size:17px;text-align:center;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.reps span{font-size:13px;color:var(--muted)}
+.restbtn{border:none;background:var(--orange2);color:var(--orange);font-weight:700;border-radius:10px;height:40px;padding:0 12px;cursor:pointer;font-size:13px}
+.levelup{margin:0 16px 14px;background:#fff7e8;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.6}
+.levelup button{margin-top:6px;background:var(--orange);color:#fff;border:none;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:14px}
+.bigbtn{display:block;width:100%;border:none;border-radius:16px;padding:17px;font-size:18px;font-weight:800;cursor:pointer;
+  background:var(--orange);color:#fff;margin:14px 0}
+.bigbtn.checked{background:var(--green)}
+.calhead{display:flex;align-items:center;justify-content:space-between}
+.calhead button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px;text-align:center}
+.cal .wd{font-size:12px;color:var(--muted);padding:2px 0}
+.cal .d{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;font-size:14px;background:#fff;border:1px solid var(--line)}
+.cal .d small{font-size:10px;line-height:1}
+.cal .d.train-done{background:var(--green2);border-color:#bcd3ae}
+.cal .d.rest-done{background:#eef2f7;border-color:#cfdce8}
+.cal .d.today{box-shadow:inset 0 0 0 2px var(--orange);font-weight:800}
+.cal .d.empty{background:transparent;border:none}
+.restitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.restitem:last-child{border-bottom:none}
+.safety{background:#fdf0ec;border-color:#f2cfc4}
+.safety li{font-size:13.5px;line-height:1.7}
+footer{color:var(--muted);font-size:12.5px;line-height:1.8;padding:8px 2px}
+footer button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px;color:var(--ink);margin-right:6px}
+#timerbar{position:fixed;left:0;right:0;bottom:0;background:#22301f;color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  display:none;z-index:50;box-shadow:0 -4px 20px rgba(0,0,0,.25)}
+#timerbar.show{display:block}
+#timerbar .inner{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+#timerNum{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;min-width:96px}
+#timerLabel{font-size:13px;opacity:.85;flex:1;line-height:1.4}
+#timerbar button{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:999px;padding:10px 14px;font-size:14px;cursor:pointer;font-weight:700}
+#timerProg{height:5px;background:rgba(255,255,255,.2);border-radius:99px;margin-top:10px;overflow:hidden;max-width:640px;margin-left:auto;margin-right:auto}
+#timerProg i{display:block;height:100%;background:var(--orange);width:100%;transition:width .2s linear}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(20px);background:#22301f;color:#fff;
+  padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+input[type=date]{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px;background:#fff;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🏋️ 徒手居家訓練</h1>
+  <div class="sub" id="todayLine"></div>
+</header>
+
+<div class="toprow">
+  <div class="stat"><b id="streakNum">0</b><span>連續打卡（天）</span></div>
+  <div class="stat"><b id="weekNum">1</b><span>目前週次</span></div>
+  <a class="lawlink" href="https://owanchiu.github.io/law-issues/">📚 法科爭點整理<small>練完回去讀書 →</small></a>
+</div>
+
+<div class="card">
+  <h2 id="planTitle">今日菜單</h2>
+  <div class="muted" id="planDesc"></div>
+  <div class="week" id="weekTabs"></div>
+  <div class="override" id="overrideRow"></div>
+</div>
+
+<div id="menu"></div>
+
+<button class="bigbtn" id="checkinBtn">完成今日訓練，打卡 ✓</button>
+
+<div class="card">
+  <div class="calhead">
+    <button id="calPrev" aria-label="上個月">‹</button>
+    <h2 id="calTitle" style="margin:0"></h2>
+    <button id="calNext" aria-label="下個月">›</button>
+  </div>
+  <div class="cal" id="calGrid"></div>
+  <div class="muted" style="margin-top:8px">🟢 訓練日打卡　🔵 休息／散步打卡　休息日也打卡，連續天數才不會斷。</div>
+</div>
+
+<div class="card safety">
+  <h2>⚠️ 安全提醒</h2>
+  <ul style="margin:0;padding-left:18px">
+    <li>姿勢優先於次數：每組做到「還剩約 2 下力氣」就停，姿勢變形就結束該組。</li>
+    <li>關節或肌肉出現尖銳疼痛就停，不要硬撐；痠脹感正常，刺痛不正常。</li>
+    <li>桌下划船、手撐高伏地挺身用的桌椅必須穩固不滑動，先用力推推看。</li>
+    <li>有慢性病、舊傷或正在復健，先問醫師或物理治療師再開始。</li>
+  </ul>
+</div>
+
+<footer>
+  <div id="syncLine">資料保存在這台裝置，並自動雲端同步。</div>
+  <div style="margin:8px 0">
+    <button id="exportBtn">匯出 JSON 備份</button>
+    <button id="importBtn">匯入 JSON</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+  <div>開始日期：<input type="date" id="startDateInput">（前 2 週每動作 2 組，之後 3 組）</div>
+</footer>
+</div>
+
+<div id="timerbar">
+  <div class="inner">
+    <div id="timerNum">1:00</div>
+    <div id="timerLabel">休息中</div>
+    <button id="timerPlus">+15秒</button>
+    <button id="timerPause">暫停</button>
+    <button id="timerCancel">結束</button>
+  </div>
+  <div id="timerProg"><i></i></div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 資料 ================= */
+var LS_KEY = "workout.v1";
+var CLOUD_URL = "https://kvdb.io/23AKFmUNo727ALLEvMhKww/workout-9f5b82bfafb51c5f7b57c4fc00868899";
+
+function pad(n){ return (n<10?"0":"")+n; }
+function dateKey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function parseKey(k){ var p=k.split("-"); return new Date(+p[0],+p[1]-1,+p[2]); }
+function todayKey(){ return dateKey(new Date()); }
+function addDays(k,n){ var d=parseKey(k); d.setDate(d.getDate()+n); return dateKey(d); }
+var WD = ["日","一","二","三","四","五","六"];
+
+var state = load();
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && s.logs) return normalize(s); }
+  }catch(e){}
+  return normalize({});
+}
+function normalize(s){
+  s.startDate = s.startDate || todayKey();
+  s.levels = s.levels || {};
+  s.logs = s.logs || {};
+  s.checkins = s.checkins || {};
+  s.overrides = s.overrides || {};
+  s.savedAt = s.savedAt || 0;
+  return s;
+}
+var cloudTimer = null;
+function save(){
+  state.savedAt = Date.now();
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(cloudPush, 600);
+}
+function cloudPush(){
+  fetch(CLOUD_URL,{method:"PUT",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({state:state,savedAt:state.savedAt})})
+    .then(function(r){ if(r.ok) syncLine("已自動同步到雲端 "+timeStr(state.savedAt)); })
+    .catch(function(){ syncLine("離線中，資料保留在本機，連網後自動同步。"); });
+}
+function cloudPull(){
+  fetch(CLOUD_URL+"?t="+Date.now())
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(data){
+      if(!data || !data.state){ if(state.savedAt) cloudPush(); return; }
+      if((data.savedAt||0) > (state.savedAt||0)){
+        state = normalize(data.state);
+        try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+        renderAll();
+        syncLine("已從雲端同步 "+timeStr(data.savedAt));
+      } else if((state.savedAt||0) > (data.savedAt||0)){ cloudPush(); }
+      else syncLine("雲端已同步。");
+    })
+    .catch(function(){ syncLine("離線中，資料保留在本機。"); });
+}
+function syncLine(msg){ var el=document.getElementById("syncLine"); if(el) el.textContent=msg; }
+function timeStr(t){ var d=new Date(t); return pad(d.getHours())+":"+pad(d.getMinutes()); }
+
+/* ================= 動作庫 ================= */
+/* levels: 名稱 / 下限 / 上限 / 單位 / 動畫 */
+var EX = {
+  push: { name:"伏地挺身", group:"推", rest:75, cues:[
+      "身體從頭到腳跟成一直線，核心收緊，不要塌腰或翹臀",
+      "手掌在肩膀正下方略寬，下降時手肘與軀幹約 45 度，不要外開成 90 度",
+      "下降約 2 秒、推起約 1 秒，胸口接近地面（或桌沿）再推起"],
+    levels:[
+      {name:"手撐高伏地挺身（桌沿／椅面）", lo:8, hi:15, unit:"下", anim:"incline"},
+      {name:"標準伏地挺身", lo:8, hi:15, unit:"下", anim:"pushup"},
+      {name:"腳墊高伏地挺身（腳放椅面）", lo:6, hi:12, unit:"下", anim:"decline"},
+      {name:"鑽石伏地挺身（雙手靠攏）", lo:6, hi:12, unit:"下", anim:"pushup"} ]},
+  squat: { name:"深蹲", group:"蹲", rest:60, cues:[
+      "雙腳與肩同寬、腳尖略朝外，重心在整個腳掌，腳跟不離地",
+      "臀部往後坐、膝蓋跟著腳尖方向，不內夾；下到大腿接近平行",
+      "站起時臀腿一起發力，不要用腰硬挺"],
+    levels:[
+      {name:"椅子深蹲（臀輕碰椅面）", lo:12, hi:20, unit:"下", anim:"chairSquat"},
+      {name:"標準深蹲", lo:12, hi:20, unit:"下", anim:"squat"},
+      {name:"弓步蹲（左右各算）", lo:8, hi:15, unit:"下/邊", anim:"lunge"},
+      {name:"保加利亞分腿蹲（後腳放椅面）", lo:8, hi:12, unit:"下/邊", anim:"bulgarian"} ]},
+  lunge: { name:"弓步／分腿蹲", group:"蹲", rest:60, cues:[
+      "前腳踩穩、軀幹直立，垂直下沉，不要往前撲",
+      "前膝跟著腳尖方向，後膝往地面靠近但不撞地",
+      "左右各做完算一組，弱邊先做"],
+    levels:[
+      {name:"原地弓步蹲", lo:8, hi:15, unit:"下/邊", anim:"lunge"},
+      {name:"保加利亞分腿蹲（後腳放椅面）", lo:8, hi:12, unit:"下/邊", anim:"bulgarian"},
+      {name:"保加利亞分腿蹲（下降 3 秒慢速）", lo:6, hi:10, unit:"下/邊", anim:"bulgarian"} ]},
+  row: { name:"桌下划船", group:"拉", rest:75, cues:[
+      "用穩固不滑的桌子，雙手抓桌沿，身體成一直線、腳跟著地",
+      "拉起時肩胛往後夾、手肘往身體後方帶，胸口靠近桌沿",
+      "身體越平越難：想變簡單就站直一點，想變難就腳往前走"],
+    levels:[
+      {name:"桌下划船（身體較直，約 45 度）", lo:8, hi:15, unit:"下", anim:"row"},
+      {name:"桌下划船（身體較平，接近水平）", lo:8, hi:15, unit:"下", anim:"row"},
+      {name:"桌下划船（腳墊高）", lo:6, hi:12, unit:"下", anim:"row"} ]},
+  bridge: { name:"臀橋", group:"臀", rest:60, cues:[
+      "仰躺屈膝、腳掌踩穩，臀部發力把骨盆推高",
+      "最高點身體從肩到膝成一直線，夾臀停 1 秒再慢慢放下",
+      "不要用腰拱，肋骨收好"],
+    levels:[
+      {name:"雙腳臀橋", lo:12, hi:20, unit:"下", anim:"bridge"},
+      {name:"單腳臀橋（左右各算）", lo:8, hi:15, unit:"下/邊", anim:"bridge1"},
+      {name:"單腳臀橋（最高點停 3 秒）", lo:6, hi:10, unit:"下/邊", anim:"bridge1"} ]},
+  plank: { name:"棒式", group:"核心", rest:60, cues:[
+      "手肘在肩膀正下方，身體從頭到腳跟一直線",
+      "核心與臀部收緊，不要塌腰、不要翹臀，正常呼吸",
+      "姿勢一垮就停，秒數其次"],
+    levels:[
+      {name:"棒式", lo:20, hi:45, unit:"秒", anim:"plank"},
+      {name:"棒式（加長）", lo:45, hi:60, unit:"秒", anim:"plank"},
+      {name:"棒式（手肘往前伸遠一點）", lo:30, hi:45, unit:"秒", anim:"plank"} ]},
+  updown: { name:"上下棒式", group:"核心", rest:75, cues:[
+      "肘撐 → 一手撐起 → 雙手撐（高棒式）→ 一手肘放下 → 回到肘撐，左右交替",
+      "全程身體成一直線，骨盆不要左右晃，腳打開一點比較穩",
+      "左右各上下一次算 1 下，慢而穩，不要用衝的"],
+    levels:[
+      {name:"上下棒式（膝蓋著地版）", lo:6, hi:10, unit:"下", anim:"updown"},
+      {name:"上下棒式", lo:8, hi:14, unit:"下", anim:"updown"},
+      {name:"上下棒式（慢速，每步停 1 秒）", lo:10, hi:16, unit:"下", anim:"updown"} ]},
+  mountain: { name:"登山者", group:"核心／心肺", rest:60, cues:[
+      "高棒式姿勢，手在肩膀正下方，身體一直線",
+      "膝蓋輪流往胸口帶，骨盆不要上下彈",
+      "左右各一下算 1 下，速度以姿勢不垮為準"],
+    levels:[
+      {name:"慢速登山者", lo:20, hi:40, unit:"下", anim:"mountain"},
+      {name:"登山者", lo:30, hi:60, unit:"下", anim:"mountain"} ]},
+  superman: { name:"超人式", group:"拉／背", rest:60, cues:[
+      "俯臥，雙手往前伸、雙腳伸直",
+      "同時抬起手臂、胸口與雙腳，最高點停 2 秒再放下",
+      "脖子放鬆看地面，不要仰頭；腰不舒服就減小幅度"],
+    levels:[
+      {name:"超人式（停 2 秒）", lo:10, hi:15, unit:"下", anim:"superman"},
+      {name:"超人式（左右手腳交替）", lo:12, hi:20, unit:"下", anim:"superman"} ]}
+};
+
+var MENUS = {
+  A:{ title:"A 日｜全身訓練", desc:"推＋蹲＋拉＋臀＋核心。暖身先原地踏步、肩頸繞環 2 分鐘。", ex:["push","squat","row","bridge","plank"] },
+  B:{ title:"B 日｜全身訓練", desc:"推＋分腿蹲＋拉＋背＋上下棒式。暖身先原地踏步、髖部繞環 2 分鐘。", ex:["push","lunge","row","superman","updown"] },
+  C:{ title:"C 日｜全身訓練", desc:"推＋蹲＋拉＋登山者＋上下棒式。暖身先原地踏步、開合跳輕量 2 分鐘。", ex:["push","squat","row","mountain","updown"] },
+  rest:{ title:"主動恢復日", desc:"今天不練肌力，讓肌肉修復。散步＋伸展就好，一樣可以打卡。", ex:[] },
+  sun:{ title:"完全休息日", desc:"好好休息，肌肉是在休息時長的。想動就輕鬆散步、伸展。", ex:[] }
+};
+var REST_ITEMS = [
+  {id:"walk", label:"散步 20–30 分鐘", anim:"walk"},
+  {id:"neck", label:"頸肩伸展 30 秒 × 2", anim:"stretch"},
+  {id:"chest", label:"胸口伸展（扶牆轉身）30 秒 × 2 邊", anim:"stretch"},
+  {id:"hip", label:"髖屈肌伸展（弓步姿）30 秒 × 2 邊", anim:"lunge"},
+  {id:"ham", label:"大腿後側伸展 30 秒 × 2 邊", anim:"stretch"},
+  {id:"calf", label:"小腿伸展（推牆）30 秒 × 2 邊", anim:"stretch"}
+];
+function planFor(key){
+  if(state.overrides[key]) return state.overrides[key];
+  var wd = parseKey(key).getDay();
+  if(wd===1) return "A";
+  if(wd===3) return "B";
+  if(wd===5) return "C";
+  if(wd===0) return "sun";
+  return "rest";
+}
+function weekOf(key){
+  var diff = Math.floor((parseKey(key)-parseKey(state.startDate))/86400000);
+  return Math.max(1, Math.floor(diff/7)+1);
+}
+function setsFor(key){ return weekOf(key) <= 2 ? 2 : 3; }
+function levelOf(exId){
+  var lv = state.levels[exId] || 0;
+  return Math.min(Math.max(lv,0), EX[exId].levels.length-1);
+}
+
+/* ================= SVG 小人動畫 =================
+   關節順序: head, shoulder, hip, elbow, hand, knee, foot, elbow2, hand2, knee2, foot2
+   座標系 200x120，地板 y=104。動畫完全內建，零外部圖片/影片。 */
+function P(){ var a=[]; for(var i=0;i<arguments.length;i+=2) a.push([arguments[i],arguments[i+1]]); return a; }
+var ANIMS = {
+  pushup:{ dur:2400, poses:[
+    P(42,52, 58,60, 116,70, 58,82, 58,104, 146,82, 176,100, 66,82, 66,104, 151,84, 181,101),
+    P(40,74, 58,82, 116,88, 38,90, 58,104, 146,93, 176,100, 46,91, 66,104, 151,94, 181,101) ]},
+  incline:{ dur:2400, prop:"tableL", poses:[
+    P(66,40, 82,48, 128,66, 74,64, 66,58, 154,84, 178,102, 80,66, 72,58, 158,86, 182,103),
+    P(56,52, 74,60, 124,74, 56,74, 66,58, 152,88, 178,102, 62,76, 72,58, 156,90, 182,103) ]},
+  decline:{ dur:2400, prop:"chairR", poses:[
+    P(42,50, 58,58, 116,62, 58,81, 58,104, 146,67, 172,70, 66,81, 66,104, 150,70, 176,73),
+    P(40,72, 58,80, 116,84, 38,88, 58,104, 146,78, 172,70, 46,89, 66,104, 150,80, 176,73) ]},
+  squat:{ dur:2600, poses:[
+    P(100,16, 100,32, 100,58, 88,46, 76,44, 102,80, 100,104, 94,47, 84,46, 108,80, 108,104),
+    P(94,30, 96,44, 78,70, 82,52, 64,50, 112,78, 102,104, 88,54, 72,53, 117,79, 110,104) ]},
+  chairSquat:{ dur:2600, prop:"chairL", poses:[
+    P(104,16, 104,32, 104,58, 92,46, 80,44, 106,80, 104,104, 98,47, 88,46, 112,80, 112,104),
+    P(100,32, 102,46, 86,72, 88,54, 70,52, 116,80, 106,104, 94,56, 78,55, 121,81, 114,104) ]},
+  lunge:{ dur:2600, poses:[
+    P(96,16, 96,32, 96,58, 86,46, 82,62, 112,80, 118,104, 102,47, 106,63, 78,82, 58,102),
+    P(92,34, 92,48, 92,74, 82,60, 78,76, 116,82, 118,104, 98,61, 102,77, 76,97, 54,102) ]},
+  bulgarian:{ dur:2600, prop:"chairL2", poses:[
+    P(100,16, 100,32, 100,58, 90,46, 86,62, 114,80, 120,104, 106,47, 110,63, 78,80, 52,68),
+    P(97,34, 97,48, 98,76, 87,60, 83,76, 118,83, 120,104, 103,61, 107,77, 80,94, 52,68) ]},
+  row:{ dur:2600, prop:"tableTop", poses:[
+    P(110,58, 126,66, 156,82, 117,55, 108,46, 172,93, 188,104, 122,57, 114,46, 176,95, 191,104),
+    P(100,46, 116,54, 150,78, 102,72, 108,46, 168,92, 186,104, 108,74, 114,46, 172,94, 189,104) ]},
+  bridge:{ dur:2600, poses:[
+    P(34,94, 48,96, 94,95, 62,99, 78,103, 128,72, 134,104, 66,100, 84,103, 133,74, 140,104),
+    P(34,94, 48,96, 94,64, 62,99, 78,103, 128,66, 134,104, 66,100, 84,103, 133,68, 140,104) ]},
+  bridge1:{ dur:2600, poses:[
+    P(34,94, 48,96, 94,95, 62,99, 78,103, 128,72, 134,104, 66,100, 84,103, 138,66, 156,52),
+    P(34,94, 48,96, 94,64, 62,99, 78,103, 128,66, 134,104, 66,100, 84,103, 140,42, 160,26) ]},
+  plank:{ dur:3000, poses:[
+    P(42,64, 58,72, 118,78, 56,104, 78,104, 148,87, 176,100, 65,104, 87,104, 152,89, 180,101),
+    P(42,66, 58,74, 118,80, 56,104, 78,104, 148,88, 176,100, 65,104, 87,104, 152,90, 180,101) ]},
+  updown:{ dur:4200, seq:true, poses:[
+    P(42,64, 58,72, 118,78, 56,104, 78,104, 148,87, 176,100, 66,104, 88,104, 152,89, 180,101),
+    P(44,58, 60,66, 118,74, 56,86, 56,104, 148,85, 176,100, 66,104, 88,104, 152,87, 180,101),
+    P(44,54, 60,62, 118,72, 56,83, 56,104, 148,84, 176,100, 68,83, 68,104, 152,86, 180,101),
+    P(44,58, 60,66, 118,74, 56,104, 78,104, 148,85, 176,100, 68,86, 68,104, 152,87, 180,101) ]},
+  mountain:{ dur:850, poses:[
+    P(42,54, 58,62, 118,72, 58,83, 58,104, 92,86, 106,100, 66,83, 66,104, 150,84, 178,100),
+    P(42,54, 58,62, 118,72, 58,83, 58,104, 148,84, 176,100, 66,83, 66,104, 96,88, 110,101) ]},
+  superman:{ dur:2800, poses:[
+    P(36,96, 52,98, 104,98, 38,99, 20,101, 142,100, 178,102, 44,100, 28,102, 146,101, 181,103),
+    P(30,78, 48,84, 104,96, 32,80, 14,70, 142,88, 178,74, 38,83, 22,75, 146,91, 181,79) ]},
+  walk:{ dur:1100, poses:[
+    P(100,16, 100,32, 100,58, 86,48, 78,64, 112,78, 124,102, 114,48, 120,64, 88,78, 78,100),
+    P(100,16, 100,32, 100,58, 114,48, 120,64, 88,78, 78,100, 86,48, 78,64, 112,78, 124,102) ]},
+  stretch:{ dur:3200, poses:[
+    P(100,18, 100,34, 100,60, 84,26, 76,8, 98,82, 96,104, 114,48, 118,64, 106,82, 108,104),
+    P(92,22, 94,38, 100,60, 76,30, 62,14, 98,82, 96,104, 108,50, 112,66, 106,82, 108,104) ]}
+};
+function propSVG(prop){
+  var c = 'stroke="#a89a7d" stroke-width="4" stroke-linecap="round" fill="none"';
+  if(prop==="tableL") return '<path d="M14 58 H74 M22 58 V104 M66 58 V104" '+c+'/>';
+  if(prop==="tableTop") return '<path d="M20 42 H116 M30 42 V104 M106 42 V104" '+c+'/>';
+  if(prop==="chairR") return '<path d="M156 70 H196 M162 70 V104 M190 70 V104 M194 70 V34" '+c+'/>';
+  if(prop==="chairL") return '<path d="M52 74 H90 M58 74 V104 M84 74 V104 M54 74 V40" '+c+'/>';
+  if(prop==="chairL2") return '<path d="M30 68 H66 M36 68 V104 M60 68 V104 M32 68 V34" '+c+'/>';
+  return "";
+}
+var SEGS = [ /* [起點關節, 終點關節, 顏色, 粗細] */
+  [7,8,"#b9c4ae",4],[9,10,"#b9c4ae",4],[2,9,"#b9c4ae",5],
+  [1,2,"#2e6b34",7],[0,1,"#22301f",5],
+  [2,5,"#22301f",5],[5,6,"#22301f",5],
+  [1,3,"#22301f",5],[3,4,"#22301f",5]
+];
+function animSVG(name){
+  var a = ANIMS[name];
+  var s = '<svg viewBox="0 0 200 120" data-anim="'+name+'" role="img" aria-label="動作動畫">';
+  s += '<line x1="6" y1="104" x2="194" y2="104" stroke="#cbbfa3" stroke-width="3" stroke-linecap="round"/>';
+  s += propSVG(a.prop);
+  for(var i=0;i<SEGS.length;i++){
+    s += '<line data-seg="'+i+'" stroke="'+SEGS[i][2]+'" stroke-width="'+SEGS[i][3]+'" stroke-linecap="round"/>';
+  }
+  s += '<circle data-head="1" r="9" fill="#f2c79b" stroke="#22301f" stroke-width="2.5"/>';
+  s += '</svg>';
+  return s;
+}
+function smooth(t){ return t*t*(3-2*t); }
+function poseAt(a, now){
+  var n = a.poses.length, t, i, j, f;
+  if(a.seq){
+    t = (now % a.dur) / a.dur * n;
+    i = Math.floor(t) % n; j = (i+1) % n; f = smooth(t - Math.floor(t));
+  } else {
+    t = (now % (a.dur*2)) / a.dur;
+    f = smooth(t < 1 ? t : 2 - t);
+    i = 0; j = 1;
+  }
+  var A=a.poses[i], B=a.poses[j], out=[];
+  for(var k=0;k<A.length;k++) out.push([A[k][0]+(B[k][0]-A[k][0])*f, A[k][1]+(B[k][1]-A[k][1])*f]);
+  return out;
+}
+function tickAnims(now){
+  var svgs = document.querySelectorAll("svg[data-anim]");
+  for(var s=0;s<svgs.length;s++){
+    var svg = svgs[s], r = svg.getBoundingClientRect();
+    if(r.bottom < -40 || r.top > window.innerHeight + 40) continue;
+    var pts = poseAt(ANIMS[svg.getAttribute("data-anim")], now);
+    var lines = svg.querySelectorAll("line[data-seg]");
+    for(var i=0;i<lines.length;i++){
+      var seg = SEGS[+lines[i].getAttribute("data-seg")];
+      lines[i].setAttribute("x1",pts[seg[0]][0]); lines[i].setAttribute("y1",pts[seg[0]][1]);
+      lines[i].setAttribute("x2",pts[seg[1]][0]); lines[i].setAttribute("y2",pts[seg[1]][1]);
+    }
+    var head = svg.querySelector("circle[data-head]");
+    head.setAttribute("cx",pts[0][0]); head.setAttribute("cy",pts[0][1]);
+  }
+  requestAnimationFrame(tickAnims);
+}
+requestAnimationFrame(tickAnims);
+
+/* ================= 畫面 ================= */
+var selected = todayKey();
+var calCursor = (function(){ var d=new Date(); return {y:d.getFullYear(), m:d.getMonth()}; })();
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function toast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.className="show";
+  clearTimeout(t._h); t._h=setTimeout(function(){ t.className=""; },2600);
+}
+function streak(){
+  var k = todayKey();
+  if(!state.checkins[k]) k = addDays(k,-1);
+  var n=0;
+  while(state.checkins[k]){ n++; k=addDays(k,-1); }
+  return n;
+}
+function mondayOf(key){
+  var d=parseKey(key), wd=d.getDay();
+  return addDays(key, wd===0 ? -6 : 1-wd);
+}
+function logOf(date, exId){
+  if(!state.logs[date]) state.logs[date]={};
+  var n = setsFor(date);
+  var log = state.logs[date][exId];
+  if(!log || !log.sets) log = state.logs[date][exId] = {level:levelOf(exId), sets:[]};
+  while(log.sets.length < n) log.sets.push({done:false, reps:""});
+  log.sets.length = n;
+  return log;
+}
+function restSecOf(exId){
+  if(!state.rest) state.rest={};
+  return state.rest[exId] || EX[exId].rest;
+}
+function progressionHint(exId){
+  var lv = levelOf(exId);
+  if(lv >= EX[exId].levels.length-1) return null;
+  var hi = EX[exId].levels[lv].hi, hits=[];
+  Object.keys(state.logs).sort().forEach(function(date){
+    var log = state.logs[date][exId];
+    if(!log || log.level !== lv || !log.sets || !log.sets.length) return;
+    var ok = log.sets.every(function(s){ return s.done && +s.reps >= hi; });
+    hits.push(ok);
+  });
+  if(hits.length>=2 && hits[hits.length-1] && hits[hits.length-2])
+    return EX[exId].levels[lv+1].name;
+  return null;
+}
+
+function renderAll(){
+  var today = todayKey(), d = parseKey(today);
+  document.getElementById("todayLine").textContent =
+    (d.getMonth()+1)+"月"+d.getDate()+"日（週"+WD[d.getDay()]+"）・一週 3 天全身，休息日散步伸展";
+  document.getElementById("streakNum").textContent = streak();
+  document.getElementById("weekNum").textContent = weekOf(today);
+  document.getElementById("startDateInput").value = state.startDate;
+  renderTabs(); renderMenu(); renderCheckin(); renderCal();
+}
+function renderTabs(){
+  var mon = mondayOf(todayKey()), html="";
+  for(var i=0;i<7;i++){
+    var k = addDays(mon,i), plan = planFor(k), isTrain = !!MENUS[plan].ex.length;
+    var label = isTrain ? plan+"日" : (plan==="sun" ? "休息" : "恢復");
+    var mark = state.checkins[k] ? "✓" : "";
+    html += '<div class="day'+(isTrain?" train":"")+(k===selected?" sel":"")+'" data-day="'+k+'">'
+      + '週'+WD[parseKey(k).getDay()]+'<b>'+parseKey(k).getDate()+'</b>'+label
+      + '<span class="dot">'+mark+'</span></div>';
+  }
+  document.getElementById("weekTabs").innerHTML = html;
+  var row = document.getElementById("overrideRow");
+  if(selected !== todayKey()){ row.innerHTML='<span class="muted">這是預覽，回到今天才能記錄。</span>'; return; }
+  var cur = state.overrides[selected] || "";
+  var opts = [["","依星期自動"],["A","改練 A"],["B","改練 B"],["C","改練 C"],["rest","改休息"]];
+  row.innerHTML = opts.map(function(o){
+    return '<button class="chip'+(cur===o[0]?" on":"")+'" data-override="'+o[0]+'">'+o[1]+'</button>';
+  }).join("");
+}
+function renderMenu(){
+  var plan = planFor(selected), menu = MENUS[plan];
+  var isToday = selected === todayKey();
+  document.getElementById("planTitle").textContent =
+    (isToday ? "今日菜單｜" : "週"+WD[parseKey(selected).getDay()]+"預覽｜") + menu.title;
+  document.getElementById("planDesc").textContent = menu.desc +
+    (menu.ex.length ? " 目前第 "+weekOf(selected)+" 週，每動作 "+setsFor(selected)+" 組，組間休息約 60–75 秒，每組剩約 2 下力氣。" : "");
+  var box = document.getElementById("menu");
+  if(!menu.ex.length){ box.innerHTML = restMenuHTML(isToday); return; }
+  box.innerHTML = menu.ex.map(function(exId){ return exCardHTML(exId, isToday); }).join("");
+}
+function exCardHTML(exId, isToday){
+  var ex = EX[exId], lv = levelOf(exId), L = ex.levels[lv];
+  var log = logOf(selected, exId);
+  var hint = isToday ? progressionHint(exId) : null;
+  var sets = log.sets.map(function(s,i){
+    return '<div class="setrow'+(s.done?" done":"")+'">'
+      + '<button class="check" data-check="'+exId+':'+i+'" '+(isToday?"":"disabled")+'>'+(s.done?"✓":"")+'</button>'
+      + '<span class="setlabel">第 '+(i+1)+' 組</span>'
+      + '<div class="reps"><input type="number" inputmode="numeric" min="0" placeholder="'+L.lo+'–'+L.hi+'"'
+      + ' value="'+esc(s.reps)+'" data-reps="'+exId+':'+i+'" '+(isToday?"":"disabled")+'><span>'+L.unit+'</span></div>'
+      + '<button class="restbtn" data-rest="'+exId+'" '+(isToday?"":"disabled")+'>休息 '+restSecOf(exId)+'秒</button>'
+      + '</div>';
+  }).join("");
+  return '<div class="card ex">'
+    + '<div class="exhead"><h3>'+ex.name+'</h3><span class="target">'+setsFor(selected)+' 組 × '+L.lo+'–'+L.hi+' '+L.unit+'</span></div>'
+    + '<div class="levelrow"><span class="lvtag">'+ex.group+'</span>'
+    + '<button data-lv="'+exId+':-1" '+(lv===0||!isToday?"disabled":"")+'>‹</button>'
+    + '<span class="lvname">'+esc(L.name)+'</span>'
+    + '<button data-lv="'+exId+':1" '+(lv===ex.levels.length-1||!isToday?"disabled":"")+'>›</button>'
+    + '<span style="margin-left:auto;font-size:12px;color:var(--muted)">休息</span>'
+    + '<button data-restadj="'+exId+':-15" '+(isToday?"":"disabled")+'>−</button>'
+    + '<span class="lvname">'+restSecOf(exId)+'秒</span>'
+    + '<button data-restadj="'+exId+':15" '+(isToday?"":"disabled")+'>＋</button></div>'
+    + '<div class="animbox">'+animSVG(L.anim)+'</div>'
+    + '<ul class="cues">'+ex.cues.map(function(c){ return "<li>"+esc(c)+"</li>"; }).join("")+'</ul>'
+    + '<div class="sets">'+sets+'</div>'
+    + (hint ? '<div class="levelup">🎉 連續兩次都達到上限（'+L.hi+' '+L.unit+'），可以進階了：<b>'+esc(hint)+'</b><br>'
+        + '<button data-levelup="'+exId+'">進階到下一級</button></div>' : "")
+    + '</div>';
+}
+function restMenuHTML(isToday){
+  if(!state.logs[selected]) state.logs[selected]={};
+  var done = state.logs[selected]._rest || {};
+  var items = REST_ITEMS.map(function(it){
+    var on = !!done[it.id];
+    return '<div class="restitem"><button class="check" data-restitem="'+it.id+'" '+(isToday?"":"disabled")
+      + ' style="'+(on?"background:var(--green)":"")+'">'+(on?"✓":"")+'</button><span>'+it.label+'</span></div>';
+  }).join("");
+  return '<div class="card ex"><div class="animbox" style="margin-top:16px">'+animSVG("walk")+'</div>'
+    + '<div style="padding:6px 16px 12px">'+items+'</div></div>';
+}
+function todayProgress(){
+  var plan = planFor(todayKey()), menu = MENUS[plan];
+  if(!menu.ex.length){
+    var done = (state.logs[todayKey()]||{})._rest || {};
+    return {done:Object.keys(done).filter(function(k){return done[k];}).length, total:REST_ITEMS.length, train:false};
+  }
+  var done=0, total=0;
+  menu.ex.forEach(function(exId){
+    logOf(todayKey(),exId).sets.forEach(function(s){ total++; if(s.done) done++; });
+  });
+  return {done:done, total:total, train:true};
+}
+function renderCheckin(){
+  var btn = document.getElementById("checkinBtn"), today = todayKey();
+  if(selected !== today){
+    btn.disabled = true; btn.className="bigbtn";
+    btn.textContent = "預覽中，回到今天才能打卡";
+    return;
+  }
+  btn.disabled = false;
+  var p = todayProgress();
+  if(state.checkins[today]){
+    btn.className = "bigbtn checked";
+    btn.textContent = "✓ 今天已打卡（連續 "+streak()+" 天）・點按取消";
+  } else {
+    btn.className = "bigbtn";
+    btn.textContent = (p.train ? "完成今日訓練，打卡 ✓" : "完成散步伸展，打卡 ✓")
+      + "（已完成 "+p.done+"/"+p.total+"）";
+  }
+}
+function renderCal(){
+  var y=calCursor.y, m=calCursor.m;
+  document.getElementById("calTitle").textContent = y+" 年 "+(m+1)+" 月";
+  var first = new Date(y,m,1), startWd = first.getDay();
+  var days = new Date(y,m+1,0).getDate(), html="";
+  WD.forEach(function(w){ html += '<div class="wd">'+w+'</div>'; });
+  for(var i=0;i<startWd;i++) html += '<div class="d empty"></div>';
+  for(var d=1;d<=days;d++){
+    var k = y+"-"+pad(m+1)+"-"+pad(d), c = state.checkins[k];
+    var cls = "d" + (c ? (c.type==="train" ? " train-done" : " rest-done") : "") + (k===todayKey() ? " today" : "");
+    html += '<div class="'+cls+'">'+d+(c ? "<small>"+(c.type==="train"?"🏋️":"🚶")+"</small>" : "<small>&nbsp;</small>")+'</div>';
+  }
+  document.getElementById("calGrid").innerHTML = html;
+}
+
+/* ================= 休息計時器 ================= */
+var timer = {end:0, total:0, left:0, paused:false, iv:null, label:""};
+var audioCtx = null;
+function beep(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.25,0.5].forEach(function(off){
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.frequency.value=880; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.25, audioCtx.currentTime+off);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+off+0.2);
+      o.start(audioCtx.currentTime+off); o.stop(audioCtx.currentTime+off+0.22);
+    });
+  }catch(e){}
+  if(navigator.vibrate) navigator.vibrate([200,100,200,100,300]);
+}
+function startRest(sec, label){
+  timer.total = sec; timer.left = sec; timer.paused=false; timer.label=label;
+  timer.end = Date.now() + sec*1000;
+  document.getElementById("timerbar").className="show";
+  document.getElementById("timerPause").textContent="暫停";
+  clearInterval(timer.iv);
+  timer.iv = setInterval(timerTick, 200);
+  timerTick();
+}
+function timerTick(){
+  if(!timer.paused) timer.left = Math.max(0, (timer.end-Date.now())/1000);
+  var s = Math.ceil(timer.left);
+  document.getElementById("timerNum").textContent = Math.floor(s/60)+":"+pad(s%60);
+  document.getElementById("timerLabel").textContent =
+    (timer.paused?"已暫停・":"休息中・")+timer.label;
+  document.querySelector("#timerProg i").style.width =
+    (timer.total ? (timer.left/timer.total*100) : 0)+"%";
+  if(timer.left<=0 && !timer.paused){
+    stopTimer(); beep(); toast("休息結束，下一組！💪");
+  }
+}
+function stopTimer(){
+  clearInterval(timer.iv); timer.iv=null;
+  document.getElementById("timerbar").className="";
+}
+document.getElementById("timerPlus").onclick = function(){
+  timer.total += 15;
+  if(timer.paused) timer.left += 15; else timer.end += 15000;
+  timerTick();
+};
+document.getElementById("timerPause").onclick = function(){
+  if(timer.paused){ timer.paused=false; timer.end=Date.now()+timer.left*1000; this.textContent="暫停"; }
+  else { timer.paused=true; timer.left=Math.max(0,(timer.end-Date.now())/1000); this.textContent="繼續"; }
+  timerTick();
+};
+document.getElementById("timerCancel").onclick = stopTimer;
+
+/* ================= 事件 ================= */
+document.addEventListener("click", function(e){
+  var el;
+  if(el = e.target.closest("[data-day]")){ selected = el.getAttribute("data-day"); renderAll(); return; }
+  if(el = e.target.closest("[data-override]")){
+    var v = el.getAttribute("data-override");
+    if(v) state.overrides[todayKey()] = v; else delete state.overrides[todayKey()];
+    save(); renderAll(); return;
+  }
+  if(el = e.target.closest("[data-check]")){
+    var p = el.getAttribute("data-check").split(":"), exId=p[0], i=+p[1];
+    var log = logOf(todayKey(), exId);
+    log.level = levelOf(exId);
+    log.sets[i].done = !log.sets[i].done;
+    save(); renderAll();
+    if(log.sets[i].done){
+      var remaining = log.sets.filter(function(s){return !s.done;}).length;
+      if(remaining > 0) startRest(restSecOf(exId), EX[exId].name+" 第 "+(i+1)+" 組完成");
+      else toast(EX[exId].name+" 全部組數完成！🎉");
+    }
+    return;
+  }
+  if(el = e.target.closest("[data-rest]")){
+    var rid = el.getAttribute("data-rest");
+    startRest(restSecOf(rid), EX[rid].name+" 組間休息");
+    return;
+  }
+  if(el = e.target.closest("[data-lv]")){
+    var q = el.getAttribute("data-lv").split(":");
+    state.levels[q[0]] = levelOf(q[0]) + (+q[1]);
+    save(); renderAll(); return;
+  }
+  if(el = e.target.closest("[data-restadj]")){
+    var r = el.getAttribute("data-restadj").split(":");
+    if(!state.rest) state.rest={};
+    state.rest[r[0]] = Math.min(180, Math.max(30, restSecOf(r[0]) + (+r[1])));
+    save(); renderAll(); return;
+  }
+  if(el = e.target.closest("[data-levelup]")){
+    var uid = el.getAttribute("data-levelup");
+    state.levels[uid] = levelOf(uid) + 1;
+    save(); renderAll();
+    toast("已進階："+EX[uid].levels[levelOf(uid)].name+" 💪");
+    return;
+  }
+  if(el = e.target.closest("[data-restitem]")){
+    var today = todayKey();
+    if(!state.logs[today]) state.logs[today]={};
+    if(!state.logs[today]._rest) state.logs[today]._rest={};
+    var id = el.getAttribute("data-restitem");
+    state.logs[today]._rest[id] = !state.logs[today]._rest[id];
+    save(); renderAll(); return;
+  }
+});
+document.addEventListener("change", function(e){
+  var el = e.target.closest("[data-reps]");
+  if(el){
+    var p = el.getAttribute("data-reps").split(":");
+    var log = logOf(todayKey(), p[0]);
+    log.level = levelOf(p[0]);
+    log.sets[+p[1]].reps = el.value;
+    save(); renderCheckin();
+  }
+});
+/* 休息秒數長按調整：點「休息」按鈕開始計時，計時中按 +15 秒可延長；預設值用下方方式調整 */
+document.addEventListener("contextmenu", function(e){
+  var el = e.target.closest("[data-rest]");
+  if(!el) return;
+  e.preventDefault();
+  var exId = el.getAttribute("data-rest");
+  if(!state.rest) state.rest={};
+  var cur = restSecOf(exId);
+  var next = cur >= 120 ? 45 : cur + 15;
+  state.rest[exId] = next;
+  save(); renderAll();
+  toast(EX[exId].name+" 休息改為 "+next+" 秒");
+});
+document.getElementById("checkinBtn").onclick = function(){
+  var today = todayKey();
+  if(state.checkins[today]){
+    if(confirm("取消今天的打卡？")){ delete state.checkins[today]; save(); renderAll(); }
+    return;
+  }
+  var p = todayProgress();
+  if(p.done < p.total && !confirm("還有 "+(p.total-p.done)+" 項沒完成，確定要打卡嗎？")) return;
+  state.checkins[today] = {type: p.train ? "train" : "rest", at: Date.now()};
+  save(); renderAll(); beep();
+  toast("打卡完成！連續 "+streak()+" 天 🎉");
+};
+document.getElementById("calPrev").onclick = function(){
+  calCursor.m--; if(calCursor.m<0){ calCursor.m=11; calCursor.y--; } renderCal();
+};
+document.getElementById("calNext").onclick = function(){
+  calCursor.m++; if(calCursor.m>11){ calCursor.m=0; calCursor.y++; } renderCal();
+};
+document.getElementById("startDateInput").onchange = function(){
+  if(this.value){ state.startDate = this.value; save(); renderAll(); }
+};
+document.getElementById("exportBtn").onclick = function(){
+  var blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "workout-backup-"+todayKey()+".json";
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+};
+document.getElementById("importBtn").onclick = function(){
+  document.getElementById("importFile").click();
+};
+document.getElementById("importFile").onchange = function(){
+  var f = this.files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var s = JSON.parse(r.result);
+      if(!s || !s.logs) throw new Error("格式不對");
+      state = normalize(s); save(); renderAll(); toast("匯入完成 ✓");
+    }catch(err){ toast("匯入失敗：檔案格式不對"); }
+  };
+  r.readAsText(f);
+  this.value = "";
+};
+
+/* ================= 啟動 ================= */
+renderAll();
+cloudPull();
+setInterval(cloudPull, 30000);
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState==="visible") cloudPull();
+});
+window.addEventListener("online", cloudPull);
+</script>
+</body>
+</html>
